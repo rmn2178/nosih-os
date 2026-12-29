@@ -1,0 +1,19 @@
+name: Windows dock
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: |
+          $p = Start-Process -FilePath .\target\release\nosih-os.exe -ArgumentList '--smoke-test' -PassThru -Wait -WindowStyle Hidden
+          if ($p.ExitCode -ne 0) { throw "Dock smoke test failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nosih-os-windows-x64
+          path: target/release/nosih-os.exe
+          if-no-files-found: error
